@@ -4,7 +4,7 @@ export default {
   if (url.pathname.startsWith("/api/")) {
    if (!env.ROOM) return Response.json({error:"서버 설정이 아직 완료되지 않았어."},{status:503});
    const id = env.ROOM.idFromName("64-chat-main");
-   return env.ROOM.get(id).fetch(request, {CLASS_CONFIG:env.CLASS_CONFIG});
+   return env.ROOM.get(id).fetch(request);
   }
   return env.ASSETS.fetch(request);
  }
@@ -12,7 +12,7 @@ export default {
 export class Room {
  constructor(ctx, env){this.ctx=ctx;this.env=env}
  async fetch(request, extra={}) {
-  const url=new URL(request.url), configRaw=extra.CLASS_CONFIG||this.env.CLASS_CONFIG;
+  const url=new URL(request.url), configRaw=this.env.CLASS_CONFIG;
   let roster=[];try{roster=JSON.parse(configRaw||"[]")}catch{}
   const json=(data,status=200)=>Response.json(data,{status});
   const body=async()=>{try{return await request.json()}catch{return {}}};
