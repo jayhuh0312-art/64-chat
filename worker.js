@@ -36,7 +36,7 @@ export class Room {
   const lastBy={};for(const m of messages)lastBy[m.id]=m.text;
   if(url.pathname==="/api/state"){
    for(const p of people){const s=Object.values(sessions).find(x=>x.id===p.id&&Date.now()-x.last<20000);p.online=!!s;p.profile=p.online?profiles[p.id]||null:null;p.latest=p.online?lastBy[p.id]||"":""}
-   return json({me:session,people,messages:messages.slice(-300),teacherOnline:people.some(p=>p.teacher&&p.online)});
+   return json({me:session,people,messages:messages.slice(-3000),teacherOnline:people.some(p=>p.teacher&&p.online)});
   }
   if(url.pathname==="/api/message"&&request.method==="POST"){
    const b=await body(),text=String(b.text||"").trim();if(!text||text.length>1000)return json({error:"메시지는 1~1000자로 입력해 줘."},400);
