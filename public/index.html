@@ -104,6 +104,43 @@ body{background:#eee9dc;color:#26312d}
  .chat{margin-top:12px}
 }
 
+
+/* precise equal-size desk grid: 3 pairs per row, aisles between pairs */
+.desks{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr)) minmax(28px,.42fr) repeat(2,minmax(0,1fr)) minmax(28px,.42fr) repeat(2,minmax(0,1fr));
+ grid-auto-flow:row;
+ align-items:stretch;
+ justify-items:stretch;
+ gap:26px 8px;
+ padding-top:245px;
+}
+.seat{
+ width:100%;
+ height:100px;
+ min-height:100px;
+ max-height:100px;
+ min-width:0;
+ margin:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+.seat.empty{visibility:hidden}
+@media(max-width:650px){
+ .desks{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px 12px;
+  padding-top:205px;
+ }
+ .seat{
+  width:100%;
+  height:84px;
+  min-height:84px;
+  max-height:84px;
+ }
+}
+
 </style></head>
 <body>
 <section id="home" class="screen"><div class="panel"><div class="brand">64 CHAT</div><p class="sub">우리 반, 우리의 추억</p><p>6학년 4반 온라인 교실에 온 걸 환영해!</p><label for="code">개인 참가 코드</label><input id="code" class="field" autocomplete="one-time-code" placeholder="받은 코드를 입력해 줘"><div class="row"><button id="join" class="btn" style="flex:1">교실 참가하기</button></div><p id="loginError" class="note" role="status">선생님 또는 반 친구에게 받은 개인 코드를 입력해 줘.</p></div></section>
@@ -117,8 +154,8 @@ const $=id=>document.getElementById(id);
 async function api(path,body){const r=await fetch('/api'+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||'요청을 처리하지 못했어.');return d}
 function showApp(){ $('home').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=me.name+(me.teacher?' · 선생님':'')+' 님, 환영해!';load();clearInterval(timer);timer=setInterval(load,3000)}
 async function load(){try{state=await api('/state');render()}catch(e){if(e.message.includes('로그인'))logout()}}
-const positions=['A1','B1','C1','D1','E1','F1','A2','B2','C2','D2','E2','F2','A3','B3','C3','D3','E3','F3','C4','D4'];
-function render(){if(!state)return;const host=$('desks');host.innerHTML='';positions.forEach((pos,i)=>{const p=state.people.find(x=>x.seat===pos);const el=document.createElement('div');el.className='seat';if(!p){el.classList.add('empty');host.append(el)}else{const active=!!p.online;if(active&&p.profile){const img=document.createElement('img');img.className='avatar';img.src=p.profile;img.alt='';el.append(img)}else if(active){const ph=document.createElement('div');ph.className='placeholder';ph.textContent='●';el.append(ph)}if(active&&p.latest){const b=document.createElement('div');b.className='bubble';b.textContent=p.latest;el.append(b)}const n=document.createElement('div');n.className='name';n.textContent=p.name+(p.id===me.id?' (나)':'');el.append(n);host.append(el)}if((i+1)%2===0){const aisle=document.createElement('div');aisle.className='aisle';aisle.setAttribute('aria-hidden','true');host.append(aisle)}});$('teacher').textContent='남채현 선생님'+(state.teacherOnline?' · 접속 중':'');const q=$('search').value.trim().toLowerCase();const box=$('messages');const old=box.scrollTop;box.innerHTML='';(state.messages||[]).filter(m=>!q||(m.name+' '+m.text).toLowerCase().includes(q)).forEach(m=>{const el=document.createElement('div');el.className='msg'+(m.id===me.id?' mine':'');const s=document.createElement('small');s.textContent=m.name+(m.id===me.id?' (나)':'')+' · '+new Date(m.time).toLocaleString('ko-KR');const t=document.createElement('div');t.textContent=m.text;el.append(s,t);box.append(el)});box.scrollTop=old}
+const rows=[['A1','B1','C1','D1','E1','F1'],['A2','B2','C2','D2','E2','F2'],['A3','B3','C3','D3','E3','F3'],['A4','B4','C4','D4','E4','F4']];
+function render(){if(!state)return;const host=$('desks');host.innerHTML='';rows.forEach((row,rowIndex)=>{row.forEach((pos,colIndex)=>{const p=state.people.find(x=>x.seat===pos);const el=document.createElement('div');el.className='seat';el.dataset.col=String(colIndex+1);if(!p){el.classList.add('empty');}else{const active=!!p.online;if(active&&p.profile){const img=document.createElement('img');img.className='avatar';img.src=p.profile;img.alt='';el.append(img)}else if(active){const ph=document.createElement('div');ph.className='placeholder';ph.textContent='●';el.append(ph)}if(active&&p.latest){const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=p.latest;el.append(bubble)}const n=document.createElement('div');n.className='name';n.textContent=p.name+(p.id===me.id?' (나)':'');el.append(n)}host.append(el)})});$('teacher').textContent='남채현 선생님'+(state.teacherOnline?' · 접속 중':'');const q=$('search').value.trim().toLowerCase();const box=$('messages');const old=box.scrollTop;box.innerHTML='';(state.messages||[]).filter(m=>!q||(m.name+' '+m.text).toLowerCase().includes(q)).forEach(m=>{const el=document.createElement('div');el.className='msg'+(m.id===me.id?' mine':'');const s=document.createElement('small');s.textContent=m.name+(m.id===me.id?' (나)':'')+' · '+new Date(m.time).toLocaleString('ko-KR');const t=document.createElement('div');t.textContent=m.text;el.append(s,t);box.append(el)});box.scrollTop=old}
 $('join').onclick=async()=>{try{const d=await api('/login',{code:$('code').value.trim()});token=d.token;me=d.me;sessionStorage.setItem('64chat-token',token);showApp()}catch(e){$('loginError').textContent=e.message}};
 $('chatForm').onsubmit=async e=>{e.preventDefault();const text=$('message').value.trim();if(!text)return;try{await api('/message',{text});$('message').value='';await load()}catch(e){alert(e.message)}};
 $('search').oninput=render;$('logout').onclick=logout;function logout(){clearInterval(timer);token='';me=null;sessionStorage.removeItem('64chat-token');$('app').classList.add('hidden');$('home').classList.remove('hidden')}
