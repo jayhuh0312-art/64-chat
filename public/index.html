@@ -141,6 +141,27 @@ body{background:#eee9dc;color:#26312d}
  }
 }
 
+
+/* corrected paired desks: preserve desk width and reserve real aisle columns */
+.desks{
+  grid-template-columns:
+    repeat(2,minmax(0,1fr)) minmax(42px,.48fr)
+    repeat(2,minmax(0,1fr)) minmax(42px,.48fr)
+    repeat(2,minmax(0,1fr));
+  column-gap:10px;
+  row-gap:30px;
+}
+.desks > .seat:nth-child(6n + 1){grid-column:1}
+.desks > .seat:nth-child(6n + 2){grid-column:2}
+.desks > .seat:nth-child(6n + 3){grid-column:4}
+.desks > .seat:nth-child(6n + 4){grid-column:5}
+.desks > .seat:nth-child(6n + 5){grid-column:7}
+.desks > .seat:nth-child(6n + 6){grid-column:8}
+@media(max-width:650px){
+  .desks{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:14px}
+  .desks > .seat:nth-child(n){grid-column:auto}
+}
+
 </style></head>
 <body>
 <section id="home" class="screen"><div class="panel"><div class="brand">64 CHAT</div><p class="sub">우리 반, 우리의 추억</p><p>6학년 4반 온라인 교실에 온 걸 환영해!</p><label for="code">개인 참가 코드</label><input id="code" class="field" autocomplete="one-time-code" placeholder="받은 코드를 입력해 줘"><div class="row"><button id="join" class="btn" style="flex:1">교실 참가하기</button></div><p id="loginError" class="note" role="status">선생님 또는 반 친구에게 받은 개인 코드를 입력해 줘.</p></div></section>
