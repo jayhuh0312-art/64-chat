@@ -66,6 +66,44 @@ body{background:#eee9dc;color:#26312d}
  .topbar .btn{padding:9px 8px}
 }
 
+
+/* Top-down classroom layout with paired lime desks */
+:root{--desk:#b9e77a}
+.classroom{
+ background-color:#d8c7a5;
+ background-image:
+  linear-gradient(90deg,#c9b58f 1px,transparent 1px),
+  linear-gradient(#c9b58f 1px,transparent 1px);
+ background-size:42px 42px;
+ border:10px solid #9b7048;
+ border-radius:12px;
+ box-shadow:inset 0 0 0 5px #ead9b7,0 8px 24px #35251420;
+}
+.classroom:before{height:16px;background:#a66d43;box-shadow:0 3px 0 #80502f}
+.classroom:after{height:18px;background:repeating-linear-gradient(90deg,#a8754b 0 3px,transparent 3px 72px);opacity:.28}
+.board{top:28px;width:48%;height:92px;background:#286747;border:8px solid #9b6840}
+.board:before{padding-top:15px}
+.teacher{top:140px;left:4%;width:22%;height:70px;background:linear-gradient(#b67a43,#986033);border-radius:7px}
+.desks{padding-top:245px;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(24px,.38fr) repeat(2,minmax(0,1fr)) minmax(24px,.38fr) repeat(2,minmax(0,1fr));gap:24px 8px}
+.seat{min-width:0;min-height:100px;background:linear-gradient(145deg,#d4f29a,#a9d967);border:2px solid #709b43;border-radius:7px;box-shadow:0 5px 0 #71964c,0 7px 0 #594b36;color:#26351c}
+.seat:after{display:none}
+.seat .name{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.aisle{min-height:1px;grid-column:auto;pointer-events:none}
+@media(max-width:650px){
+ .classroom{padding:20px 12px 26px;min-height:unset;border-width:6px}
+ .board{top:22px;left:50%;width:64%;height:78px;border-width:6px}
+ .board:before{padding-top:12px;font-size:18px}
+ .board:after{font-size:10px}
+ .teacher{top:115px;left:5%;width:34%;height:54px;font-size:11px}
+ .teacher:before{top:-19px}
+ .desks{padding-top:205px;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+ .seat{min-height:84px;padding:7px 3px 9px}
+ .seat .avatar,.seat .placeholder{width:34px;height:34px}
+ .seat .name{font-size:12px}
+ .aisle{grid-column:1/-1;height:13px;min-height:13px;border-top:2px dashed #b18b5f;margin:2px 12%}
+ .chat{margin-top:12px}
+}
+
 </style></head>
 <body>
 <section id="home" class="screen"><div class="panel"><div class="brand">64 CHAT</div><p class="sub">우리 반, 우리의 추억</p><p>6학년 4반 온라인 교실에 온 걸 환영해!</p><label for="code">개인 참가 코드</label><input id="code" class="field" autocomplete="one-time-code" placeholder="받은 코드를 입력해 줘"><div class="row"><button id="join" class="btn" style="flex:1">교실 참가하기</button></div><p id="loginError" class="note" role="status">선생님 또는 반 친구에게 받은 개인 코드를 입력해 줘.</p></div></section>
@@ -80,7 +118,7 @@ async function api(path,body){const r=await fetch('/api'+path,{method:body?'POST
 function showApp(){ $('home').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=me.name+(me.teacher?' · 선생님':'')+' 님, 환영해!';load();clearInterval(timer);timer=setInterval(load,3000)}
 async function load(){try{state=await api('/state');render()}catch(e){if(e.message.includes('로그인'))logout()}}
 const positions=['A1','B1','C1','D1','E1','F1','A2','B2','C2','D2','E2','F2','A3','B3','C3','D3','E3','F3','C4','D4'];
-function render(){if(!state)return;const host=$('desks');host.innerHTML='';positions.forEach(pos=>{const p=state.people.find(x=>x.seat===pos);const el=document.createElement('div');el.className='seat';if(!p){el.classList.add('empty');host.append(el);return}const active=!!p.online;if(active&&p.profile){const img=document.createElement('img');img.className='avatar';img.src=p.profile;img.alt='';el.append(img)}else if(active){const ph=document.createElement('div');ph.className='placeholder';ph.textContent='●';el.append(ph)}if(active&&p.latest){const b=document.createElement('div');b.className='bubble';b.textContent=p.latest;el.append(b)}const n=document.createElement('div');n.className='name';n.textContent=p.name+(p.id===me.id?' (나)':'');el.append(n);host.append(el)});$('teacher').textContent='남채현 선생님'+(state.teacherOnline?' · 접속 중':'');const q=$('search').value.trim().toLowerCase();const box=$('messages');const old=box.scrollTop;box.innerHTML='';(state.messages||[]).filter(m=>!q||(m.name+' '+m.text).toLowerCase().includes(q)).forEach(m=>{const el=document.createElement('div');el.className='msg'+(m.id===me.id?' mine':'');const s=document.createElement('small');s.textContent=m.name+(m.id===me.id?' (나)':'')+' · '+new Date(m.time).toLocaleString('ko-KR');const t=document.createElement('div');t.textContent=m.text;el.append(s,t);box.append(el)});box.scrollTop=old}
+function render(){if(!state)return;const host=$('desks');host.innerHTML='';positions.forEach((pos,i)=>{const p=state.people.find(x=>x.seat===pos);const el=document.createElement('div');el.className='seat';if(!p){el.classList.add('empty');host.append(el)}else{const active=!!p.online;if(active&&p.profile){const img=document.createElement('img');img.className='avatar';img.src=p.profile;img.alt='';el.append(img)}else if(active){const ph=document.createElement('div');ph.className='placeholder';ph.textContent='●';el.append(ph)}if(active&&p.latest){const b=document.createElement('div');b.className='bubble';b.textContent=p.latest;el.append(b)}const n=document.createElement('div');n.className='name';n.textContent=p.name+(p.id===me.id?' (나)':'');el.append(n);host.append(el)}if((i+1)%2===0){const aisle=document.createElement('div');aisle.className='aisle';aisle.setAttribute('aria-hidden','true');host.append(aisle)}});$('teacher').textContent='남채현 선생님'+(state.teacherOnline?' · 접속 중':'');const q=$('search').value.trim().toLowerCase();const box=$('messages');const old=box.scrollTop;box.innerHTML='';(state.messages||[]).filter(m=>!q||(m.name+' '+m.text).toLowerCase().includes(q)).forEach(m=>{const el=document.createElement('div');el.className='msg'+(m.id===me.id?' mine':'');const s=document.createElement('small');s.textContent=m.name+(m.id===me.id?' (나)':'')+' · '+new Date(m.time).toLocaleString('ko-KR');const t=document.createElement('div');t.textContent=m.text;el.append(s,t);box.append(el)});box.scrollTop=old}
 $('join').onclick=async()=>{try{const d=await api('/login',{code:$('code').value.trim()});token=d.token;me=d.me;sessionStorage.setItem('64chat-token',token);showApp()}catch(e){$('loginError').textContent=e.message}};
 $('chatForm').onsubmit=async e=>{e.preventDefault();const text=$('message').value.trim();if(!text)return;try{await api('/message',{text});$('message').value='';await load()}catch(e){alert(e.message)}};
 $('search').oninput=render;$('logout').onclick=logout;function logout(){clearInterval(timer);token='';me=null;sessionStorage.removeItem('64chat-token');$('app').classList.add('hidden');$('home').classList.remove('hidden')}
